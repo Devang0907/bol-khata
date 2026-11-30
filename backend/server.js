@@ -12,6 +12,7 @@ const {
 } = require('./auth.js');
 
 const PORT = Number(process.env.PORT || 4174);
+const HOST = process.env.HOST || '127.0.0.1';
 const maxUploadBytes = 24 * 1024 * 1024;
 const distRoot = path.resolve(__dirname, '../frontend/dist');
 const mimeTypes = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
@@ -298,7 +299,7 @@ async function createServer() {
 }
 
 if (require.main === module) {
-  createServer().then(server => server.listen(PORT, '127.0.0.1', () => console.log(`Bol Khata API is running at http://127.0.0.1:${PORT}`)));
+  createServer().then(server => server.listen(PORT, HOST, () => console.log(`Bol Khata API is running at http://${HOST}:${PORT}`)));
 }
 
 module.exports = { createServer, readJson, transcribeAudio };

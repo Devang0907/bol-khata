@@ -4,13 +4,27 @@ Bol Khata is a voice-first customer ledger for neighborhood shops. Speak in Hind
 
 ## Configure
 
-1. Add your Groq key to `backend/.env` as `GROQ_API_KEY=...`.
-2. In Neon, copy the PostgreSQL connection string from the project's **Connect** panel and put it in `backend/.env` as `DATABASE_URL=postgresql://...`. This is a database connection string, not a Neon API key. Keep `.env` private; it is ignored by Git.
-3. Install each app's packages from its own directory with `npm install`.
+The app starts without any environment file or secret keys. In that mode the landing page and prototype UI work; account storage requires Neon, and voice transcription requires Groq.
+
+To enable those integrations, copy `.env.example` to `.env`, add the Groq key as `GROQ_API_KEY=...`, and copy the PostgreSQL connection string from Neon's **Connect** panel into `DATABASE_URL=postgresql://...`. This is a database connection string, not a Neon API key. Keep `.env` private; it is ignored by Git. `backend/.env.example` is also available for local backend development.
+
+To install packages manually, use `npm install` from each of `frontend/` and `backend/`.
+
+## Start with Docker
+
+From the repository root, run:
+
+```sh
+docker compose up --build
+```
+
+Open `http://localhost:4174`. This starts the React production build and Node API in one container and does not require `.env`. To enable Neon and Groq, copy `.env.example` to `.env`, fill in the values, and run `docker compose up --build` again. If your keys are in `backend/.env`, run `docker compose --env-file backend/.env up --build` instead. Set `APP_PORT` in the root `.env` if port 4174 is already occupied.
+
+Stop the app with `docker compose down`.
 
 ## Run locally
 
-- In one terminal, run `cd backend`, `npm install`, then `npm run dev` to start the API at `http://127.0.0.1:4174`.
+- In one terminal, run `cd backend`, `npm install`, then `npm run dev` to start the API at `http://127.0.0.1:4174`. It starts without `backend/.env`; that file is loaded automatically when present.
 - In a second terminal, run `cd frontend`, `npm install`, then `npm run dev` and open `http://127.0.0.1:5173`.
 - To serve the production build, run `npm run build` from `frontend/`, then `npm start` from `backend/`.
 - Open the app in a current browser and allow microphone access. Tap the microphone, speak, then tap **Done**. Audio is sent to the API and forwarded to Groq's `whisper-large-v3-turbo` transcription endpoint. Recordings are limited to 30 seconds. Confirmations are spoken with the browser's Hindi or English speech voice, depending on the selection.
